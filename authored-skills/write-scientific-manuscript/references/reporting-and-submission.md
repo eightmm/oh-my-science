@@ -6,6 +6,8 @@ Select a guideline from the actual study design, not the desired venue:
 CONSORT for randomized trials, STROBE for observational studies, PRISMA for
 systematic reviews, STARD for diagnostic accuracy, TRIPOD for prediction
 models, ARRIVE for animal research, or another named authoritative guideline.
+Search the [EQUATOR Network](https://www.equator-network.org/) for the design
+and relevant extensions; verify the current guideline and venue requirements.
 
 Record each item as `met`, `not-applicable`, or `unresolved`, with a manuscript
 locator and evidence reference when applicable. Do not turn an absent procedure
@@ -28,10 +30,13 @@ papers, acknowledgements, or model output.
 
 ## Venue constraints
 
-Record the source, access date, and version or page identity for venue
-instructions. Separate formatting constraints from scientific choices. A word
-limit may shorten prose but must not remove a material limitation, negative
-result, denominator, uncertainty statement, or required reporting item.
+Use [venue selection](venue-selection.md) to find the exact venue, article
+type, and stage and verify the original instructions. Add required venue items
+to the existing checklist with their official source, scope, and access date.
+Use `unresolved` for required items whose applicability or satisfaction
+cannot be established. Length limits can shorten the prose while retaining
+material limitations, negative results, denominators, uncertainty, and
+required reporting items.
 
 Do not claim current venue compliance from an old template. Network retrieval,
 credentials, paid templates, or executable venue tooling require their normal

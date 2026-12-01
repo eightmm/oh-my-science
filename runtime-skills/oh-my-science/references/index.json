@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "skill": "oh-my-science",
+  "default_policy": "load-minimum-required",
+  "references": [
+    {
+      "id": "route-and-evidence",
+      "path": "references/route-and-evidence.md",
+      "purpose": "Portable routing and evidence boundaries.",
+      "read_when": ["routing literature retrieval", "reporting retrieved evidence"],
+      "required_before": ["selecting PubMed instructions", "reporting research results"],
+      "evidence_boundary": "A route selects instructions; retrieved records and independent review must be evaluated separately."
+    }
+  ]
+}

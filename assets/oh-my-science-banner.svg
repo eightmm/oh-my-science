@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="352" viewBox="0 0 1280 352" role="img" aria-labelledby="title description">
+  <title id="title">oh-my-science</title>
+  <desc id="description">Shared scientific workflows for coding agents. Two abstract traces converge in a common figure.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#101b2b"/>
+      <stop offset="1" stop-color="#122a36"/>
+    </linearGradient>
+    <linearGradient id="trace" x2="1" y2="0">
+      <stop stop-color="#3bb9aa"/>
+      <stop offset="1" stop-color="#98f0d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="352" rx="26" fill="url(#background)"/>
+  <rect x="1" y="1" width="1278" height="350" rx="25" fill="none" stroke="#365364" stroke-width="2"/>
+
+  <g transform="translate(72 65)">
+    <path d="M0 0h68" stroke="#9ff0d1" stroke-width="6" stroke-linecap="round"/>
+    <text x="0" y="111" fill="#f4f8f7" font-family="DejaVu Sans, Arial, sans-serif"
+          font-size="88" font-weight="700" letter-spacing="-3">oh-my-<tspan fill="#a8f3d7">science</tspan></text>
+    <text x="2" y="172" fill="#c1d2da" font-family="DejaVu Sans, Arial, sans-serif"
+          font-size="30">Scientific workflows for coding agents</text>
+  </g>
+
+  <g transform="translate(840 56)">
+    <rect width="366" height="240" rx="18" fill="#0d1b28" stroke="#395563" stroke-width="2"/>
+    <g fill="none" stroke="#263e4b" stroke-width="2">
+      <path d="M30 60h306M30 120h306M30 180h306"/>
+      <path d="M80 32v176M149 32v176M218 32v176M287 32v176"/>
+    </g>
+    <path d="M36 174l61-35 69 19 68-63 86-32" fill="none" stroke="url(#trace)" stroke-width="6"
+          stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 108l61 13 69-52 68 26" fill="none" stroke="#efb788" stroke-width="4"
+          stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 9"/>
+    <g fill="#0d1b28" stroke="#a8f3d7" stroke-width="4">
+      <circle cx="36" cy="174" r="6"/>
+      <circle cx="97" cy="139" r="6"/>
+      <circle cx="166" cy="158" r="6"/>
+      <circle cx="234" cy="95" r="8"/>
+      <circle cx="320" cy="63" r="6"/>
+    </g>
+  </g>
+</svg>

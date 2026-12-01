@@ -1,33 +1,64 @@
 <p align="center">
-  <img src="assets/codex-science-banner.svg" alt="Codex Science" width="100%">
+  <img src="assets/oh-my-science-banner.svg" alt="oh-my-science" width="100%">
 </p>
 
 <p align="center">
   <a href="README.ko.md">한국어</a> ·
-  <a href="docs/SETUP.md">Setup</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#manuscripts-and-figures">Manuscripts and figures</a> ·
   <a href="docs/">Docs</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/eightmm/codex-science/actions/workflows/ci.yml"><img src="https://github.com/eightmm/codex-science/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/eightmm/oh-my-science/actions/workflows/ci.yml"><img src="https://github.com/eightmm/oh-my-science/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
-Codex Science is an opt-in scientific workbench for Codex tasks. It is an
-independent plugin inspired by Claude Science's public workflow and makes no
-parity claim about private implementations.
+**oh-my-science** gives coding agents a shared workflow for literature review,
+scientific computing, and manuscript preparation. The first shared workspace
+workflow is PubMed discovery and has been exercised on Codex, Antigravity CLI,
+Claude Code, and OpenCode. The native Codex plugin exposes the broader catalog,
+hook-based activation, and Goal mode.
 
-- An audited catalog of 298 skills: 149 K-Dense-AI, 146 Codex-native, and 3
-  DeepMind infrastructure pointers.
-- 49 read-only public data source contracts, plus catalog search and research planning; maturity is source-specific, and not all sources are live-tested.
-- Reproducible run artifacts with independent evidence review.
+- An audited skill catalog with scoped access to upstream instructions.
+- 49 read-only public data source contracts, plus catalog search and research
+  planning. Live verification varies by source.
+- Reproducible run artifacts and independent evidence review.
 - Local and remote scientific computing with approval gates.
 
 ## Quick start
 
-Install once; the plugin works in every project:
+### Shared workspace skill
+
+For PubMed discovery across clients, use Python 3.11 or later. Clone the
+repository and configure an existing research workspace.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/eightmm/codex-science/main/scripts/install.sh | bash
+git clone --recurse-submodules https://github.com/eightmm/oh-my-science.git
+OH_MY_SCIENCE_ROOT="$PWD/oh-my-science"
+cd /path/to/your/research-project
+python3 "$OH_MY_SCIENCE_ROOT/scripts/configure_oh_my_science.py" codex .
+```
+
+Choose the host argument for your client.
+
+| Client | Host argument |
+| --- | --- |
+| Codex App or CLI | `codex` |
+| Antigravity CLI (`agy`) | `antigravity` |
+| Claude Code | `claude` |
+| OpenCode | `opencode` |
+
+Open the workspace in the configured client, review its local MCP command, then
+invoke the `oh-my-science` skill or ask the agent to use it. Try “Use
+oh-my-science to look up PMID 16504092 in PubMed.” The setup guide describes
+host configuration, pinned DeepMind routing, and troubleshooting. [Workspace setup](docs/OH_MY_SCIENCE.md)
+
+### Native Codex plugin
+
+The Codex installer registers the plugin for all Codex projects.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/eightmm/oh-my-science/main/scripts/install.sh | bash
 ```
 
 The installer needs `curl`, a Codex CLI, Git, and either `uv` or Python 3.11+.
@@ -55,7 +86,7 @@ For an existing install whose host bootstrap must change, close all Codex tasks
 and the app, then use the acknowledged migration command:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/eightmm/codex-science/main/scripts/install.sh | CODEX_SCIENCE_MIGRATION_ACK=all-codex-tasks-closed bash
+curl -fsSL https://raw.githubusercontent.com/eightmm/oh-my-science/main/scripts/install.sh | CODEX_SCIENCE_MIGRATION_ACK=all-codex-tasks-closed bash
 ```
 
 Do not use the acknowledgement while Codex is open. Routine runtime updates
@@ -63,9 +94,8 @@ after migration do not need this command.
 
 ## Usage
 
-Activation is explicit. An ordinary scientific question in a fresh task does
-**not** activate the mode; only three core skills are registered with Codex, and
-catalog wrappers load only when the active coordinator selects them.
+Invoke the workspace skill explicitly. In the native Codex plugin, use the
+start phrase to activate its coordinator and load audited catalog skills.
 
 Continue in the same task with requests such as:
 
@@ -112,7 +142,7 @@ life-science workflow.
 
 ## Scientific computer use and approvals
 
-Codex Science can use local Python, R, Julia, Jupyter, CPU and GPU resources, or
+The scientific compute workflows can use local Python, R, Julia, Jupyter, CPU and GPU resources, or
 an existing SSH host and Slurm cluster. Remote compute also covers a cloud GPU
 account or private object store. GUI and browser desktop automation are outside
 this workflow. Read-only inspection and small work in an existing environment
@@ -157,10 +187,28 @@ openai/codex#20783 is reproducible. Do not combine it with another Stop loop. Wi
 best effort. `waiting_external` records how to resume; it does not poll while a
 task is closed.
 
+## Manuscripts and figures
+
+In the native Codex plugin, use [`cx-write-scientific-manuscript`](authored-skills/write-scientific-manuscript/SKILL.md)
+to plan or draft for an exact journal, article type, and submission stage.
+For example:
+
+```text
+Plan Figure 1 and its legend for a Nature Article at initial submission.
+List what changes for production and link to the official instructions.
+```
+
+The [venue selector](authored-skills/write-scientific-manuscript/references/venue-selection.md)
+covers 16 journals and seven publishers or scholarly societies. The
+[writing and figure guide](authored-skills/write-scientific-manuscript/references/scientific-figures-and-writing.md)
+covers section order, panel layout, accessible figures, and editable exports.
+Check the current journal instructions before claiming submission readiness.
+
 ## Catalog and data sources
 
-The inventory has three tiers: K-Dense-AI (149), Codex-native (136), and
-DeepMind infrastructure pointers (3). Codex-native skills cover the Google
+The [audited inventory](catalog/inventory.json) includes authored skills,
+K-Dense-AI workflows, and selected DeepMind infrastructure pointers.
+Codex-native skills cover the Google
 DeepMind science set, textbook-grounded mathematics and physics, statistical
 decision analysis, life-science evidence synthesis, spectroscopy and analytical
 chemistry, scientific compute, and gated execution workflows for current open
@@ -213,8 +261,8 @@ and limits.
 ## Development
 
 ```bash
-git clone https://github.com/eightmm/codex-science.git
-cd codex-science
+git clone https://github.com/eightmm/oh-my-science.git
+cd oh-my-science
 ./scripts/bootstrap.sh
 ./scripts/check.sh fast    # offline unit, catalog, plugin, and skill validation
 ./scripts/doctor.sh        # checkout, submodule, catalog, and environment diagnosis
@@ -230,7 +278,7 @@ runnable plugin with the curl command above; do not run
 
 ## License
 
-Codex Science's original code is released under the [MIT License](LICENSE).
+The project's original code is released under the [MIT License](LICENSE).
 Imported and adapted skills retain their upstream licenses: K-Dense-AI skills
 retain their per-skill licenses; Google DeepMind skills retain Apache-2.0 and
 CC-BY-4.0 attribution, with upstream license records preserved in the pinned

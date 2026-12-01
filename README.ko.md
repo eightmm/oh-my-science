@@ -1,33 +1,63 @@
 <p align="center">
-  <img src="assets/codex-science-banner.svg" alt="Codex Science" width="100%">
+  <img src="assets/oh-my-science-banner.svg" alt="oh-my-science" width="100%">
 </p>
 
 <p align="center">
   <a href="README.md">English</a> ·
-  <a href="docs/SETUP.md">설치</a> ·
+  <a href="#빠른-시작">빠른 시작</a> ·
+  <a href="#논문과-그림">논문과 그림</a> ·
   <a href="docs/">문서</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/eightmm/codex-science/actions/workflows/ci.yml"><img src="https://github.com/eightmm/codex-science/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/eightmm/oh-my-science/actions/workflows/ci.yml"><img src="https://github.com/eightmm/oh-my-science/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
-Codex Science는 Codex 작업에서 선택적으로 사용하는 과학 워크벤치입니다.
-Claude Science의 공개 workflow에서 영감을 받은 독립 plugin이며, 비공개 구현과의
-동등성을 주장하지 않습니다.
+**oh-my-science**는 코딩 에이전트에서 문헌 리뷰, 과학 컴퓨팅, 논문 작성을
+진행하는 프로젝트입니다. 첫 공통 워크플로인 PubMed 검색은 Codex, Antigravity
+CLI, Claude Code, OpenCode에서 검증했습니다. Codex 네이티브 플러그인에서는
+더 넓은 카탈로그와 훅 기반 활성화, Goal 모드를 사용할 수 있습니다.
 
-- 감사된 스킬 카탈로그 298개: K-Dense-AI 149개, Codex-native 146개,
-  DeepMind 인프라 포인터 3개.
-- 읽기 전용 공개 데이터 source contract 49개와 카탈로그 검색·연구 계획. 성숙도는 source별로 다르며, 모두 live-tested된 것은 아닙니다.
-- 독립 evidence review가 포함된 재현 가능한 실행 artifact.
-- 승인 gate를 거치는 로컬·원격 과학 컴퓨팅.
+- 외부 지침의 열람과 실행 범위를 관리하는 감사된 스킬 카탈로그.
+- 읽기 전용 공개 데이터 source contract 49개와 카탈로그 검색·연구 계획.
+  실서비스 검증 범위는 출처마다 다릅니다.
+- 재현 가능한 실행 기록과 독립 근거 검토.
+- 승인 절차를 갖춘 로컬·원격 과학 컴퓨팅.
 
 ## 빠른 시작
 
-한 번 설치하면 모든 프로젝트에서 사용할 수 있습니다:
+### 공통 워크스페이스 스킬
+
+여러 클라이언트에서 PubMed 검색을 하려면 Python 3.11 이상이 필요합니다.
+저장소를 복제하고 기존 연구 프로젝트에서 스킬을 설정합니다.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/eightmm/codex-science/main/scripts/install.sh | bash
+git clone --recurse-submodules https://github.com/eightmm/oh-my-science.git
+OH_MY_SCIENCE_ROOT="$PWD/oh-my-science"
+cd /path/to/your/research-project
+python3 "$OH_MY_SCIENCE_ROOT/scripts/configure_oh_my_science.py" codex .
+```
+
+사용할 클라이언트에 맞춰 호스트 인자를 선택하세요.
+
+| 클라이언트 | 호스트 인자 |
+| --- | --- |
+| Codex 앱·CLI | `codex` |
+| Antigravity CLI (`agy`) | `antigravity` |
+| Claude Code | `claude` |
+| OpenCode | `opencode` |
+
+설정한 클라이언트에서 워크스페이스를 열고 로컬 MCP 명령을 확인한 뒤
+`oh-my-science` 스킬을 호출하세요. “oh-my-science로 PubMed에서 PMID 16504092를
+조회해줘”로 시작할 수 있습니다. 호스트별 설정, 고정된 DeepMind 스킬 라우팅과
+문제 해결은 [워크스페이스 설정](docs/OH_MY_SCIENCE.md)을 참고하세요.
+
+### Codex 네이티브 플러그인
+
+Codex 설치 프로그램은 모든 Codex 프로젝트에 플러그인을 등록합니다.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/eightmm/oh-my-science/main/scripts/install.sh | bash
 ```
 
 설치에는 `curl`, Codex CLI, Git, 그리고 `uv` 또는 Python 3.11 이상이 필요합니다.
@@ -55,7 +85,7 @@ Codex Science 시작
 아래 migration 명령을 사용합니다:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/eightmm/codex-science/main/scripts/install.sh | CODEX_SCIENCE_MIGRATION_ACK=all-codex-tasks-closed bash
+curl -fsSL https://raw.githubusercontent.com/eightmm/oh-my-science/main/scripts/install.sh | CODEX_SCIENCE_MIGRATION_ACK=all-codex-tasks-closed bash
 ```
 
 Codex가 열린 상태에서는 확인 값을 사용하지 마세요. migration 뒤의 일반
@@ -63,9 +93,8 @@ runtime 업데이트에는 이 명령이 필요하지 않습니다.
 
 ## 사용법
 
-활성화는 명시적으로 이뤄집니다. 새 작업에서 일반적인 과학 질문을 해도 mode가
-**활성화되지 않습니다**. Codex에는 핵심 스킬 3개만 등록되며, 카탈로그 wrapper는
-활성 coordinator가 선택할 때만 로드됩니다.
+워크스페이스 스킬은 이름으로 호출합니다. Codex 네이티브 플러그인에서는
+시작 문구로 코디네이터를 활성화하면 필요한 감사된 카탈로그 스킬을 불러옵니다.
 
 같은 작업에서 다음과 같이 이어서 요청할 수 있습니다:
 
@@ -155,10 +184,27 @@ openai/codex#20783이 재현되는 동안에는 켜지 마세요. 다른 Stop lo
 모두 신뢰하지 않으면 같은 작업의 지속은 best effort입니다. `waiting_external`은
 재개 방법을 기록하지만 작업이 닫힌 동안 polling하지 않습니다.
 
+## 논문과 그림
+
+Codex 네이티브 플러그인에서 [`cx-write-scientific-manuscript`](authored-skills/write-scientific-manuscript/SKILL.md)로
+대상 저널, 논문 유형, 투고 단계에 맞춰 원고와 그림을 준비합니다.
+
+```text
+Nature Article 초회 투고용 Figure 1 패널과 범례를 계획해줘.
+최종 제출에서 달라지는 요구사항과 공식 가이드도 알려줘.
+```
+
+[저널·출판사 가이드](authored-skills/write-scientific-manuscript/references/venue-selection.md)는
+저널 16개와 출판사·학회 7곳을 다룹니다.
+[공통 글쓰기·그림 가이드](authored-skills/write-scientific-manuscript/references/scientific-figures-and-writing.md)는
+원고 섹션 구성, 패널 배치, 색각 접근성, 편집 가능한 내보내기를 다룹니다.
+제출 가능 여부를 판단할 때는 현재 저널 지침을 확인합니다.
+
 ## 카탈로그와 데이터 출처
 
-카탈로그는 K-Dense-AI 149개, Codex-native 136개, DeepMind 인프라 포인터
-3개의 세 tier로 구성됩니다. Codex-native 스킬은 Google DeepMind 과학 스킬
+[감사된 카탈로그](catalog/inventory.json)에는 자체 작성 스킬, K-Dense-AI
+워크플로, 일부 DeepMind 인프라 포인터가 포함됩니다.
+Codex-native 스킬은 Google DeepMind 과학 스킬
 세트, 교재 기반 수학·물리, 통계적 의사결정 분석, 생명과학 근거 종합,
 분광학·분석화학, 과학 컴퓨팅, 그리고 ESMFold2, AlphaFold3, RFdiffusion,
 BindCraft 같은 현재의 공개 모델을 위한 승인 gate 실행 workflow를 다룹니다.
@@ -209,8 +255,8 @@ policy 차단·provider capacity 실패·재실행은 없었습니다. 과거 Ru
 ## 개발
 
 ```bash
-git clone https://github.com/eightmm/codex-science.git
-cd codex-science
+git clone https://github.com/eightmm/oh-my-science.git
+cd oh-my-science
 ./scripts/bootstrap.sh
 ./scripts/check.sh fast    # offline unit, catalog, plugin, and skill validation
 ./scripts/doctor.sh        # checkout, submodule, catalog, and environment diagnosis
@@ -226,7 +272,7 @@ cd codex-science
 
 ## 라이선스
 
-Codex Science의 원본 코드는 [MIT License](LICENSE)로 배포됩니다. 가져오거나
+프로젝트의 원본 코드는 [MIT License](LICENSE)로 배포됩니다. 가져오거나
 각색한 스킬은 upstream 라이선스를 유지합니다. K-Dense-AI 스킬은 개별
 라이선스를 따르고, Google DeepMind 스킬은 Apache-2.0 및 CC-BY-4.0 attribution을
 유지하며, upstream 라이선스 기록은 고정된 vendor 사본에 보존됩니다. 공개 교재와 분석화학 표준의 출처·라이선스는 [교재 출처](docs/TEXTBOOK_SOURCES.md)와

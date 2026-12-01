@@ -1,6 +1,6 @@
 ---
 name: write-scientific-manuscript
-description: "Create or revise a traceable scientific manuscript and submission package from reviewed artifacts, a claim register, verified citations, or an existing draft. Use for research articles, methods papers, literature syntheses, journal revisions, cover letters, and point-by-point reviewer rebuttals; do not use to invent results, citations, authorship, ethics, funding, or other missing declarations."
+description: "Create or revise a traceable scientific manuscript and submission package from reviewed artifacts, a claim register, verified citations, or an existing draft. Use for journal author guidelines, manuscript structure and writing, publication figures, research articles, methods papers, literature syntheses, journal revisions, cover letters, and point-by-point reviewer rebuttals; do not use to invent results, citations, authorship, ethics, funding, or other missing declarations."
 license: MIT
 ---
 
@@ -9,6 +9,11 @@ license: MIT
 Turn a reviewed scientific record into publication prose without allowing the narrative to outrun the evidence.
 
 ## Decision contract
+
+For guidance-only requests, identify the journal, article type and stage as
+far as supplied. Use the venue and figure references to return a sourced plan,
+marking unverified requirements. A reviewed manuscript record is required for
+claim-bearing drafting or editing and package generation.
 
 Before drafting, record:
 
@@ -24,8 +29,10 @@ Require an exact prior-manuscript hash for revision. Require that hash plus the 
 
 ## Reference usage
 
-Inspect `references/index.json` and load only the route needed.
+Inspect `references/index.json` and load only the references needed.
 
+- Read [venue selection](references/venue-selection.md) for a named or unspecified venue, article type, and submission stage. Use its routing table to pick one section in the [multidisciplinary](references/venue-multidisciplinary.md), [clinical](references/venue-clinical.md), or [technical and publisher](references/venue-technical-and-publishers.md) guide and verify the original instructions.
+- Read [scientific figures and writing](references/scientific-figures-and-writing.md) when structuring the manuscript or preparing figures.
 - Read [the manuscript package contract](references/manuscript-package.md) before creating or validating package files.
 - Read [claim and citation traceability](references/claim-citation-traceability.md) before attributing a material claim, numerical value, table, figure, or citation.
 - Read [reporting and submission](references/reporting-and-submission.md) before applying a reporting checklist, venue constraint, declaration, or submission-ready status.
@@ -37,11 +44,11 @@ Record any materially controlling reference in the run's `reference-use-ledger`.
 
 1. **Inspect the record.** Validate the complete source artifact bundle, not only the manifest hash. For `review-ready`, require a passed independent `record`/`source`/`method` receipt linked to its review packet, with stated limitations, unchanged manifest semantics, and coverage of every evidence artifact and source claim. Inventory supporting and contradicting evidence, null results, limitations, figures, tables, queries, executions, and unavailable material. Never reconstruct absent values from memory.
 2. **Freeze the contract.** Write `manuscript-contract.json`. Keep every unresolved declaration explicit. A package with unknown required declarations remains `draft`.
-3. **Build the narrative spine.** Order material claims and the figures or tables that support them. Mark each proposed statement as reported result, interpretation, contextual source claim, limitation, or future work.
+3. **Build the narrative spine.** Order material claims and the figures or tables that support them. Adapt the structure to the article type and venue. Mark each proposed statement as reported result, interpretation, contextual source claim, limitation, or future work.
 4. **Create the claim-citation map.** Assign manuscript claim IDs before prose expansion. Link each material claim to an existing source claim ID, hashed artifacts, persistent citation IDs, inference level, and one unique manuscript locator. Keep the map's exact claim text inside that locator block. Use `citation-needed` rather than inventing a reference; it keeps the package in `draft`.
 5. **Draft evidence-near sections first.** Draft Methods and Results from recorded inputs, executions, analysis outputs, units, denominators, and uncertainty. For a reported JSON value, point to the exact scalar with an RFC 6901 pointer; make derived or converted values point to a recorded derivation artifact. Preserve failed, negative, null, and inconclusive outcomes.
 6. **Draft interpretation.** Write Discussion, Introduction, Abstract, and Title only after the evidence-near text is stable. Separate observation from explanation, compare against verified sources, and keep conclusions within the weakest essential evidence link.
-7. **Prepare displays and supplements.** Reuse or regenerate figures and tables only from traceable artifacts. Do not require a graphical abstract or AI-generated figure unless the venue or user requests it and the separate tool action is approved.
+7. **Prepare displays and supplements.** Use the common figure workflow to plan panels, preserve reproducible source, and reuse or regenerate figures and tables only from traceable artifacts. Prepare a graphical abstract when requested or required by the venue at this stage. Use AI-generated imagery only if the journal permits it and the separate tool action is approved.
 8. **Apply reporting and venue constraints.** Complete `reporting-checklist.json` with the same guideline recorded in the contract; use `unresolved` for missing items. Do not infer ethics, funding, authorship, conflicts, or availability statements.
 9. **Prepare requested formats.** Always write `manuscript.md`; add `manuscript.tex`, `references.bib`, `cover-letter.md`, `reviewer-response.md`, or supplement indexes when declared in the contract.
 10. **Package and validate.** Write `submission-package.json` with hashes for every included file. Run `"<plugin-root>/scripts/python_runtime.sh" "<plugin-root>/scripts/validate_manuscript_package.py" <package> --require-clean`. Resolve findings or keep the package in `draft`.
