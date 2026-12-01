@@ -14,9 +14,10 @@
 </p>
 
 **oh-my-science** gives coding agents a shared workflow for literature review,
-scientific computing, and manuscript preparation. The first shared workspace
-workflow is PubMed discovery and has been exercised on Codex, Antigravity CLI,
-Claude Code, and OpenCode. The native Codex plugin exposes the broader catalog,
+scientific computing, and manuscript preparation. The workspace skill routes
+PubMed discovery, literature synthesis, and manuscript preparation. PubMed
+discovery has been exercised on Codex, Antigravity CLI, Claude Code, and
+OpenCode. The native Codex plugin exposes the broader catalog,
 hook-based activation, and Goal mode.
 
 - An audited skill catalog with scoped access to upstream instructions.
@@ -29,7 +30,7 @@ hook-based activation, and Goal mode.
 
 ### Shared workspace skill
 
-For PubMed discovery across clients, use Python 3.11 or later. Clone the
+For the shared workspace workflow across clients, use Python 3.11 or later. Clone the
 repository and configure an existing research workspace.
 
 ```bash
@@ -50,7 +51,8 @@ Choose the host argument for your client.
 
 Open the workspace in the configured client, review its local MCP command, then
 invoke the `oh-my-science` skill or ask the agent to use it. Try “Use
-oh-my-science to look up PMID 16504092 in PubMed.” The setup guide describes
+oh-my-science to look up PMID 16504092 in PubMed” or “Use oh-my-science to
+plan a literature review.” The setup guide describes
 host configuration, pinned DeepMind routing, and troubleshooting. [Workspace setup](docs/OH_MY_SCIENCE.md)
 
 ### Native Codex plugin
@@ -189,8 +191,9 @@ task is closed.
 
 ## Manuscripts and figures
 
-In the native Codex plugin, use [`cx-write-scientific-manuscript`](authored-skills/write-scientific-manuscript/SKILL.md)
-to plan or draft for an exact journal, article type, and submission stage.
+Ask `oh-my-science` for the journal, article type, and submission stage you
+want to prepare for. In the native Codex plugin, you can also invoke
+[`cx-write-scientific-manuscript`](authored-skills/write-scientific-manuscript/SKILL.md).
 For example:
 
 ```text

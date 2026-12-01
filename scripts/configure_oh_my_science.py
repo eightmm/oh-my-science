@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -14,6 +15,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "oh-my-science"
+# Phase-one projections shipped at revision 9069b19516c71667c287c4a44bd259f337c54d21.
+PHASE_ONE_HASHES = {
+    "SKILL.md": "0319b39be415b75bf9380fd8edf6cfb311f7f7b151ca591d3f31a1aec94d2a6b",
+    "references/index.json": "1009a29026129a809e892fa513e7ce9ba7f9f9621b0879cc18847f975973bfe4",
+    "references/route-and-evidence.md": "a99c6d0f70dc599686c0cf514d581f9351a869956400db2f4079528ff7e91098",
+}
 HOSTS = {
     "codex": (".agents/skills", ".codex/config.toml"),
     "antigravity": (".agents/skills", ".agents/mcp_config.json"),
@@ -69,7 +76,7 @@ def atomic_write(path: Path, content: str | bytes) -> None:
             os.unlink(name)
 
 
-def prepare(host: str, workspace: Path) -> list[tuple[Path, str | bytes]]:
+def prepare(host: str, workspace: Path, refresh: bool = False) -> list[tuple[Path, str | bytes]]:
     if host == "opencode" and (workspace / "opencode.jsonc").exists():
         raise ValueError("opencode.jsonc exists; manually add the local MCP entry there or remove it before setup")
     if host == "opencode" and (workspace / "opencode.jsonc").is_symlink():
@@ -83,14 +90,22 @@ def prepare(host: str, workspace: Path) -> list[tuple[Path, str | bytes]]:
         for name in ("index.json", "route-and-evidence.md")
     ]
     config = safe_path(workspace, config_name)
-    skill_text = (ROOT / "runtime-skills" / NAME / "SKILL.md").read_text(encoding="utf-8")
+    skill_text = (ROOT / "runtime-skills" / NAME / "SKILL.md").read_bytes()
     locator_text = str(ROOT) + "\n"
-    for path, expected in ((skill, skill_text), (locator, locator_text)):
-        if path.exists() and path.read_text(encoding="utf-8") != expected:
-            raise ValueError(f"existing file differs: {path}; resolve it before setup")
-    for path, expected in references:
-        if path.exists() and path.read_bytes() != expected:
-            raise ValueError(f"existing file differs: {path}; resolve it before setup")
+    if locator.exists() and locator.read_text(encoding="utf-8") != locator_text:
+        raise ValueError(f"existing file differs: {locator}; resolve it before setup")
+    upgrading = False
+    for path, expected, name in [(skill, skill_text, "SKILL.md"), *(
+        (path, content, f"references/{path.name}") for path, content in references
+    )]:
+        if path.exists():
+            existing = path.read_bytes()
+            if existing != expected:
+                if not refresh or hashlib.sha256(existing).hexdigest() != PHASE_ONE_HASHES[name]:
+                    raise ValueError(f"existing file differs: {path}; resolve it before setup")
+                upgrading = True
+    if upgrading and not locator.exists():
+        raise ValueError("refresh requires the existing runtime locator")
     command = [os.path.abspath(sys.executable), str(ROOT / "scripts/science_mcp.py")]
     original = config.read_text(encoding="utf-8") if config.exists() else ""
     if host == "codex":
@@ -101,6 +116,8 @@ def prepare(host: str, workspace: Path) -> list[tuple[Path, str | bytes]]:
         entry = {"command": command[0], "args": command[1:]}
         if NAME in servers and servers[NAME] != entry:
             raise ValueError(f"existing {NAME} MCP configuration differs")
+        if upgrading and NAME not in servers:
+            raise ValueError("refresh requires the existing managed MCP configuration")
         if NAME not in servers:
             # JSON basic strings are valid TOML basic strings.
             original = original.rstrip() + ("\n\n" if original.strip() else "")
@@ -119,6 +136,8 @@ def prepare(host: str, workspace: Path) -> list[tuple[Path, str | bytes]]:
                  else {"command": command[0], "args": command[1:]})
         if NAME in servers and servers[NAME] != entry:
             raise ValueError(f"existing {NAME} MCP configuration differs")
+        if upgrading and NAME not in servers:
+            raise ValueError("refresh requires the existing managed MCP configuration")
         if NAME in servers:
             config_text = original
         else:
@@ -131,6 +150,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("host", choices=HOSTS)
     parser.add_argument("workspace", type=Path, help="existing project directory")
+    parser.add_argument("--refresh", action="store_true", help="upgrade known phase-one projected files")
     args = parser.parse_args()
     workspace = args.workspace.resolve()
     if not workspace.is_dir():
@@ -142,7 +162,7 @@ def main() -> int:
     if (workspace / ".codex/config.toml").resolve() == (codex_home / "config.toml").resolve():
         parser.error("workspace configuration must not be the user-wide Codex configuration")
     try:
-        writes = prepare(args.host, workspace)
+        writes = prepare(args.host, workspace, refresh=args.refresh)
         for path, content in writes:
             safe_path(workspace, str(path.relative_to(workspace)))
             if not path.exists() or (path.read_bytes() if isinstance(content, bytes) else path.read_text(encoding="utf-8")) != content:

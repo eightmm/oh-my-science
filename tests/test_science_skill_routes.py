@@ -16,6 +16,10 @@ GDM_DIR = f"{TREE}/skills/pubmed_database"
 GDM_SKILL = f"{GDM_DIR}/SKILL.md"
 COMMIT = "0b42509800f49e6eb7809505d96e20a890ef99bd"
 CAPABILITY = "literature.pubmed"
+NEW_ROUTES = {
+    "literature.review": ("cx-literature-review", "authored-skills/literature-review"),
+    "manuscript.prepare": ("cx-write-scientific-manuscript", "authored-skills/write-scientific-manuscript"),
+}
 
 _previous = sys.dont_write_bytecode
 resolve_route = runpy.run_path(str(CLI))["resolve_route"]
@@ -29,6 +33,24 @@ def run_cli(cwd: str, *args: str) -> subprocess.CompletedProcess:
 
 
 class RouteCliTest(unittest.TestCase):
+    def test_new_core_routes_and_gdm_refusal(self) -> None:
+        with tempfile.TemporaryDirectory() as cwd:
+            for capability, (skill_id, directory) in NEW_ROUTES.items():
+                with self.subTest(capability=capability):
+                    result = run_cli(cwd, capability)
+                    explicit = run_cli(cwd, capability, "--provider", "core")
+                    self.assertEqual(0, result.returncode, result.stderr)
+                    self.assertEqual(result.stdout, explicit.stdout)
+                    self.assertEqual({
+                        "capability": capability, "provider": "core", "skill_id": skill_id,
+                        "revision": None, "skill_path": f"{directory}/SKILL.md",
+                    }, json.loads(result.stdout))
+                    refused = run_cli(cwd, capability, "--provider", "gdm")
+                    self.assertEqual((1, ""), (refused.returncode, refused.stdout))
+                    self.assertIn("not supported", refused.stderr)
+                    self.assertNotIn("Traceback", refused.stderr)
+            self.assertEqual([], os.listdir(cwd))
+
     def test_default_is_core_and_cwd_stays_empty(self) -> None:
         with tempfile.TemporaryDirectory() as cwd:
             default = run_cli(cwd, CAPABILITY)
@@ -93,7 +115,7 @@ class RouteRefusalTest(unittest.TestCase):
         (self.root / "catalog").mkdir(parents=True)
         for name in ("inventory.json", "sources.json"):
             shutil.copy(ROOT / "catalog" / name, self.root / "catalog" / name)
-        for relative in (CORE_DIR, TREE):
+        for relative in (CORE_DIR, TREE, *(directory for _, directory in NEW_ROUTES.values())):
             shutil.copytree(
                 ROOT / relative, self.root / relative, ignore=shutil.ignore_patterns("__pycache__"),
             )
@@ -119,6 +141,42 @@ class RouteRefusalTest(unittest.TestCase):
     def test_unmodified_copy_resolves_both_providers(self) -> None:
         for provider in ("core", "gdm"):
             self.assertEqual(provider, resolve_route(CAPABILITY, provider, root=self.root)["provider"])
+
+    def test_new_routes_require_single_active_identity_and_safe_file(self) -> None:
+        inventory = self.root / "catalog" / "inventory.json"
+        original = inventory.read_bytes()
+        for capability, (skill_id, directory) in NEW_ROUTES.items():
+            def entry(payload):
+                return next(item for item in payload["skills"] if item["name"] == skill_id)
+
+            changes = (
+                lambda p: entry(p).update(status="inactive"),
+                lambda p: p["skills"].remove(entry(p)),
+                lambda p: p["skills"].append(dict(entry(p))),
+                lambda p: entry(p).update(path="../outside"),
+                lambda p: entry(p).update(source="gdm"),
+            )
+            for change in changes:
+                with self.subTest(capability=capability, change=change):
+                    self.edit_json("inventory.json", change)
+                    with self.assertRaisesRegex(ValueError, "single active audited inventory entry"):
+                        resolve_route(capability, root=self.root)
+                    inventory.write_bytes(original)
+            skill = self.root / directory / "SKILL.md"
+            contents = skill.read_bytes()
+            skill.unlink()
+            with self.assertRaisesRegex(ValueError, "missing"):
+                resolve_route(capability, root=self.root)
+            skill.mkdir()
+            with self.assertRaisesRegex(ValueError, "file type"):
+                resolve_route(capability, root=self.root)
+            skill.rmdir()
+            skill.write_bytes(contents)
+            self.move_outside_and_link(f"{directory}/SKILL.md")
+            with self.assertRaisesRegex(ValueError, "symlink"):
+                resolve_route(capability, root=self.root)
+            skill.unlink()
+            shutil.move(self.outside / "SKILL.md", skill)
 
     def test_changed_skill_is_refused(self) -> None:
         with (self.root / GDM_SKILL).open("ab") as handle:

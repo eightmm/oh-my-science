@@ -14,8 +14,9 @@
 </p>
 
 **oh-my-science**는 코딩 에이전트에서 문헌 리뷰, 과학 컴퓨팅, 논문 작성을
-진행하는 프로젝트입니다. 첫 공통 워크플로인 PubMed 검색은 Codex, Antigravity
-CLI, Claude Code, OpenCode에서 검증했습니다. Codex 네이티브 플러그인에서는
+진행하는 프로젝트입니다. 공통 스킬은 PubMed 검색, 문헌 종합, 논문 준비를
+연결합니다. PubMed 검색은 Codex, Antigravity CLI, Claude Code, OpenCode에서
+검증했습니다. Codex 네이티브 플러그인에서는
 더 넓은 카탈로그와 훅 기반 활성화, Goal 모드를 사용할 수 있습니다.
 
 - 외부 지침의 열람과 실행 범위를 관리하는 감사된 스킬 카탈로그.
@@ -28,7 +29,7 @@ CLI, Claude Code, OpenCode에서 검증했습니다. Codex 네이티브 플러�
 
 ### 공통 워크스페이스 스킬
 
-여러 클라이언트에서 PubMed 검색을 하려면 Python 3.11 이상이 필요합니다.
+여러 클라이언트에서 공통 워크플로를 사용하려면 Python 3.11 이상이 필요합니다.
 저장소를 복제하고 기존 연구 프로젝트에서 스킬을 설정합니다.
 
 ```bash
@@ -49,7 +50,8 @@ python3 "$OH_MY_SCIENCE_ROOT/scripts/configure_oh_my_science.py" codex .
 
 설정한 클라이언트에서 워크스페이스를 열고 로컬 MCP 명령을 확인한 뒤
 `oh-my-science` 스킬을 호출하세요. “oh-my-science로 PubMed에서 PMID 16504092를
-조회해줘”로 시작할 수 있습니다. 호스트별 설정, 고정된 DeepMind 스킬 라우팅과
+조회해줘” 또는 “oh-my-science로 문헌 리뷰를 계획해줘”로 시작할 수 있습니다.
+호스트별 설정, 고정된 DeepMind 스킬 라우팅과
 문제 해결은 [워크스페이스 설정](docs/OH_MY_SCIENCE.md)을 참고하세요.
 
 ### Codex 네이티브 플러그인
@@ -186,8 +188,9 @@ openai/codex#20783이 재현되는 동안에는 켜지 마세요. 다른 Stop lo
 
 ## 논문과 그림
 
-Codex 네이티브 플러그인에서 [`cx-write-scientific-manuscript`](authored-skills/write-scientific-manuscript/SKILL.md)로
-대상 저널, 논문 유형, 투고 단계에 맞춰 원고와 그림을 준비합니다.
+`oh-my-science`에 대상 저널, 논문 유형, 투고 단계를 알려주면 원고와 그림
+준비를 시작할 수 있습니다. Codex 네이티브 플러그인에서는
+[`cx-write-scientific-manuscript`](authored-skills/write-scientific-manuscript/SKILL.md)를 직접 호출할 수도 있습니다.
 
 ```text
 Nature Article 초회 투고용 Figure 1 패널과 범례를 계획해줘.

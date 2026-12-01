@@ -5,7 +5,7 @@ Prints JSON with capability, provider, skill_id, revision (null for core) and
 skill_path (relative to the project root, not the working directory). Nothing is
 executed, installed, retrieved or written.
 
-core (default) is the active catalog entry cx-pubmed-search. gdm is a reviewed
+core (default) routes to active audited catalog entries. gdm is a reviewed
 exception for one skill excluded from the catalog: it permits reading only the
 returned SKILL.md as guidance. Its setup steps, helpers, references and commands
 are not approved; retrieval still uses the core read-only PubMed tool, so gdm is
@@ -30,12 +30,14 @@ sys.dont_write_bytecode = True  # the imports below must not leave caches behind
 from codex_science.catalog import load_inventory, load_sources, source_content_digest  # noqa: E402
 
 
-CAPABILITY = "literature.pubmed"
+CORE_ROUTES = {
+    "literature.pubmed": ("cx-pubmed-search", "authored-skills/pubmed-search"),
+    "literature.review": ("cx-literature-review", "authored-skills/literature-review"),
+    "manuscript.prepare": ("cx-write-scientific-manuscript", "authored-skills/write-scientific-manuscript"),
+}
 PROVIDERS = ("core", "gdm")
 
-CORE_SKILL_ID = "cx-pubmed-search"
 CORE_SOURCE_KEY = "cx"
-CORE_RECORD_PATH = "authored-skills/pubmed-search"
 
 # Reviewed values. A vendor update must be re-reviewed and changed here too.
 GDM_SKILL_ID = "gdm-pubmed-database"
@@ -78,22 +80,25 @@ def _require_pinned_source(entries: list[dict], origin: str) -> None:
 
 
 def resolve_route(capability: str, provider: str = "core", *, root: Path = ROOT) -> dict[str, str | None]:
-    if capability != CAPABILITY:
-        raise ValueError(f"unknown capability {capability!r}; supported: {CAPABILITY}")
+    if capability not in CORE_ROUTES:
+        raise ValueError(f"unknown capability {capability!r}; supported: {', '.join(CORE_ROUTES)}")
     if provider not in PROVIDERS:
         raise ValueError(f"unknown provider {provider!r}; supported: {', '.join(PROVIDERS)}")
+    if provider == "gdm" and capability != "literature.pubmed":
+        raise ValueError(f"provider gdm is not supported for capability {capability!r}")
     root = root.resolve()
     inventory = load_inventory(_safe_path(root, "catalog/inventory.json"))
 
-    core = [item for item in inventory["skills"] if item.get("name") == CORE_SKILL_ID]
+    core_skill_id, core_record_path = CORE_ROUTES[capability]
+    core = [item for item in inventory["skills"] if item.get("name") == core_skill_id]
     if len(core) != 1 or any(
         core[0].get(key) != value
-        for key, value in (("status", "active"), ("source", CORE_SOURCE_KEY), ("path", CORE_RECORD_PATH))
+        for key, value in (("status", "active"), ("source", CORE_SOURCE_KEY), ("path", core_record_path))
     ):
-        raise ValueError(f"{CORE_SKILL_ID} is not a single active audited inventory entry")
-    skill_path = f"{CORE_RECORD_PATH}/SKILL.md"
+        raise ValueError(f"{core_skill_id} is not a single active audited inventory entry")
+    skill_path = f"{core_record_path}/SKILL.md"
     _safe_path(root, skill_path)
-    skill_id, revision = CORE_SKILL_ID, None
+    skill_id, revision = core_skill_id, None
 
     if provider == "gdm":
         # The exception covers a skill absent from the inventory, never a rejected one.
@@ -125,7 +130,7 @@ def resolve_route(capability: str, provider: str = "core", *, root: Path = ROOT)
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("capability", help=f"capability to route; supported: {CAPABILITY}")
+    parser.add_argument("capability", help=f"capability to route; supported: {', '.join(CORE_ROUTES)}")
     parser.add_argument("--provider", default="core", help="core (default) or gdm (guidance-only upstream SKILL.md)")
     args = parser.parse_args()
     print(json.dumps(resolve_route(args.capability, args.provider), indent=2, sort_keys=True))

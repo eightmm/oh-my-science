@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import io
@@ -152,6 +153,77 @@ class SetupTest(unittest.TestCase):
             self.assertTrue(json.loads(config.read_text())["other"])
             self.assertTrue((workspace / ".agents/mcp_config.json").exists())
             self.assertTrue((workspace / ".codex/config.toml").exists())
+
+    def test_refresh_phase_one_projections(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            runtime = root / "runtime"
+            shutil.copytree(ROOT / "runtime-skills/oh-my-science", runtime / "runtime-skills/oh-my-science")
+            names = ("SKILL.md", "references/index.json", "references/route-and-evidence.md")
+            source = runtime / "runtime-skills/oh-my-science"
+            old_bytes = {name: (source / name).read_bytes() for name in names}
+            old_hashes = {name: hashlib.sha256(content).hexdigest() for name, content in old_bytes.items()}
+            spec = importlib.util.spec_from_file_location("science_setup_refresh", SETUP)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+
+            def run(host, workspace, refresh=False):
+                argv = [str(SETUP), host, str(workspace)]
+                if refresh:
+                    argv.append("--refresh")
+                with (
+                    mock.patch.object(module, "ROOT", runtime),
+                    mock.patch.object(module, "PHASE_ONE_HASHES", old_hashes),
+                    mock.patch.object(sys, "argv", argv),
+                    mock.patch("sys.stdout", new_callable=io.StringIO),
+                    mock.patch("sys.stderr", new_callable=io.StringIO) as stderr,
+                ):
+                    status = module.main()
+                return subprocess.CompletedProcess(argv, status, stderr=stderr.getvalue())
+
+            for host, (skill_dir, config_name) in HOSTS.items():
+                workspace = root / host
+                workspace.mkdir()
+                self.assertEqual(run(host, workspace).returncode, 0)
+            for name in names:
+                (source / name).write_bytes((source / name).read_bytes() + b"\nupdated\n")
+
+            for host, (skill_dir, config_name) in HOSTS.items():
+                with self.subTest(host=host):
+                    workspace = root / host
+                    skill = workspace / skill_dir / "oh-my-science"
+                    config = workspace / config_name
+                    custom = skill / "custom.txt"
+                    custom.write_text("keep")
+                    (skill / names[0]).chmod(0o640)
+                    before = {p: p.read_bytes() for p in [*(skill / n for n in names), config]}
+                    self.assertNotEqual(run(host, workspace).returncode, 0)
+                    self.assertEqual(before, {p: p.read_bytes() for p in before})
+                    # A partially completed refresh must still reject a custom edit before any write.
+                    (skill / names[1]).write_bytes((source / names[1]).read_bytes())
+                    (skill / names[2]).write_bytes(b"custom")
+                    before = {p: p.read_bytes() for p in before}
+                    self.assertNotEqual(run(host, workspace, True).returncode, 0)
+                    self.assertEqual(before, {p: p.read_bytes() for p in before})
+                    (skill / names[2]).write_bytes(old_bytes[names[2]])
+                    locator = skill / "runtime-root.txt"
+                    locator.unlink()
+                    self.assertNotEqual(run(host, workspace, True).returncode, 0)
+                    locator.write_text(str(runtime) + "\n")
+                    original_config = config.read_bytes()
+                    config.unlink()
+                    self.assertNotEqual(run(host, workspace, True).returncode, 0)
+                    config.write_bytes(original_config)
+                    result = run(host, workspace, True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(config.read_bytes(), original_config)
+                    self.assertEqual(custom.read_text(), "keep")
+                    self.assertEqual((skill / names[0]).stat().st_mode & 0o777, 0o640)
+                    for name in names:
+                        self.assertEqual((skill / name).read_bytes(), (source / name).read_bytes())
+                    before = {p: p.stat().st_mtime_ns for p in [*(skill / n for n in names), locator, config]}
+                    self.assertEqual(run(host, workspace, True).returncode, 0)
+                    self.assertEqual(before, {p: p.stat().st_mtime_ns for p in before})
 
     def test_runtime_path_with_spaces(self):
         with tempfile.TemporaryDirectory() as temp:
