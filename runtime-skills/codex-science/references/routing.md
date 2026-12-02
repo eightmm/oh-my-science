@@ -28,4 +28,4 @@ For a finite action choice under uncertainty, Bayes/minimax comparison, value-of
 
 ## Manuscripts
 
-For a new manuscript, revision, cover letter, or reviewer rebuttal, load `$cx-write-scientific-manuscript`; require the reviewed source record, preserve claim-citation and reported-value traceability, validate the portable submission package, and send the exact package to `$science-review`.
+For journal author guidelines, publication figures, a new manuscript, revision, cover letter, or reviewer rebuttal, load `$cx-write-scientific-manuscript`. For guidance alone, use the relevant official sources and local references to answer at quick tier. For evidence-bearing drafting or a submission package, require the reviewed source record, preserve claim-citation and reported-value traceability, validate the portable submission package, and send the exact package to `$science-review`.

@@ -19,7 +19,7 @@ default Python is 3.8 therefore needs `uv` before running the installer.
 Install once; it registers globally with Codex and applies to every project:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/eightmm/codex-science/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/eightmm/oh-my-science/main/scripts/install.sh | bash
 ```
 
 The installer validates a fresh clone in staging before moving it into
@@ -34,7 +34,7 @@ host-loaded bootstrap must change. Close every Codex task and quit the Codex app
 then run:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/eightmm/codex-science/main/scripts/install.sh | CODEX_SCIENCE_MIGRATION_ACK=all-codex-tasks-closed bash
+curl -fsSL https://raw.githubusercontent.com/eightmm/oh-my-science/main/scripts/install.sh | CODEX_SCIENCE_MIGRATION_ACK=all-codex-tasks-closed bash
 ```
 
 The acknowledgement is an assertion by the user, not a process-killing option;
@@ -104,8 +104,8 @@ remain fatal, and `scripts/check.sh public` stays strict.
 ## Development checkout
 
 ```bash
-git clone https://github.com/eightmm/codex-science.git
-cd codex-science
+git clone https://github.com/eightmm/oh-my-science.git
+cd oh-my-science
 ./scripts/bootstrap.sh
 ./scripts/check.sh fast
 ```

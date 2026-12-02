@@ -1,10 +1,9 @@
-# Authored (Codex-native) skills
+# Authored oh-my-science skills
 
-First-class skills authored in this repository, as opposed to thin wrappers that
-point at pinned upstream instructions. They are for high-value cases where a
-Codex-tailored rewrite is clearly better than a pointer — the instructions map
-onto Codex tools (shell with approval, `uv run`, read-only MCP) and drop
-assumptions from other agent runtimes.
+These skills provide workflow instructions, evidence requirements, and tool
+boundaries. The native Codex plugin exposes them through audited catalog
+wrappers. Read the [catalog inventory](../catalog/inventory.json) for current
+entries and activation status.
 
 Each is registered as its own catalog source in `catalog/sources.json` under the
 `cx` prefix (e.g. `cx-foldseek-structural-search`) and flows through the same
@@ -12,16 +11,15 @@ audit and wrapper generation as every other skill. When an authored skill
 supersedes an upstream one, the upstream folder is listed in that source's
 `exclude` so the two do not both appear.
 
-The `cx` tier (131 skills) covers **every DeepMind science skill** (35 skills);
-only the three infrastructure entries (`credentials`, `uv`,
-`workflow_skill_creator`) remain as `gdm` pointers. Each superseded upstream
-folder is listed in the `gdm` source's `exclude`, so each capability appears
+The `cx` tier adapts DeepMind science skills. Three infrastructure entries
+(`credentials`, `uv`, and `workflow_skill_creator`) remain as `gdm` pointers. Each
+superseded upstream folder is listed in the `gdm` source's `exclude`, so each capability appears
 once.
 
-Ninety-six of the 131 are original **execution/modeling and synthesis** skills (no upstream): `cx-compute-environment`
-builds an isolated `uv` environment and runs code; `cx-boltz-structure-prediction`
-installs and runs the Boltz structure-prediction model; ten more cover molecular
-input preparation, AutoDock Vina, GNINA, DiffDock, docking validation, OpenFF,
+Original execution, modeling, and synthesis skills include
+`cx-compute-environment`, which builds an isolated `uv` environment and runs
+code, and `cx-boltz-structure-prediction`, which installs and runs Boltz.
+Other skills cover molecular input preparation, AutoDock Vina, GNINA, DiffDock, docking validation, OpenFF,
 OpenMM, GROMACS, MDAnalysis, and PLIP. All use an "ask once, then run to
 completion" gate for install/download/compute. The expanded set also covers the
 publicly documented Claude Science featured workflows for indication dossiers,
@@ -47,7 +45,11 @@ artifact checks, calibration, identification confidence, alternatives, and
 uncertainty. [`docs/ANALYTICAL_SOURCES.md`](../docs/ANALYTICAL_SOURCES.md)
 records official standards and the capability-overlap audit.
 
-By access method:
+For manuscript and publication figure workflows, see the
+[manuscript skill](write-scientific-manuscript/SKILL.md) and the
+[journal and publisher selector](write-scientific-manuscript/references/venue-selection.md).
+
+The workflows support several access methods.
 
 - **Built-in MCP tools** — 15 public sources wire to this plugin's read-only MCP
   (`science_search_*`): PubMed, arXiv, UniProt, PDB, ChEMBL, PubChem, Europe PMC,
@@ -71,7 +73,8 @@ By access method:
   `cx-openfda-search`, `cx-opentargets-search`, `cx-clinical-trials-search`;
   other: `cx-predicting-the-past`.
 - **Local tool / credentialed** — `cx-pymol-visualize` (local PyMOL);
-  `cx-alphagenome-variant-analysis` is the only inactive one (needs an API key).
+  `cx-alphagenome-variant-analysis` requires an API key. Check inventory status
+  before activation.
 
 Content is adapted from
 [google-deepmind/science-skills](https://github.com/google-deepmind/science-skills)
@@ -80,5 +83,6 @@ Content is adapted from
 
 To add another: create `authored-skills/<name>/SKILL.md` (frontmatter `name`,
 `description`, `license`), add the superseded upstream folder to the relevant
-source's `exclude`, then run `./scripts/check.sh fast` (regenerates inventory and
-wrappers, then validates).
+source's `exclude`, refresh the inventory and wrappers with
+`uv run python scripts/audit_skills.py` and `uv run python scripts/generate_wrappers.py`,
+then run `./scripts/check.sh fast` to validate.

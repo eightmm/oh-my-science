@@ -46,6 +46,61 @@
       "authority": "Codex Science first-party revision and rebuttal contract",
       "version": "1",
       "evidence_boundary": "Preserves revision identity and response coverage; it does not guarantee reviewer acceptance."
+    },
+    {
+      "id": "venue-selection",
+      "path": "references/venue-selection.md",
+      "purpose": "Read the venue, article type, and submission stage and locate the applicable official guide.",
+      "read_when": ["selecting a named, unprofiled, unknown, unnamed, or unspecified venue", "checking a journal article type or submission stage"],
+      "required_before": ["venue-routing"],
+      "search_patterns": ["## Select one profile", "## Verify original instructions", "## Record provenance"],
+      "authority": "Codex Science first-party navigation guidance",
+      "version": "1",
+      "evidence_boundary": "Workflow guidance. Journal requirements and scientific claims have separate sources."
+    },
+    {
+      "id": "scientific-figures-and-writing",
+      "path": "references/scientific-figures-and-writing.md",
+      "purpose": "Order claims and manuscript sections, design figures and legends, and preserve editable sources.",
+      "read_when": ["drafting a narrative or preparing figures", "planning microscopy, vector plots, legends, or accessible artwork for initial submission, revision, or production", "preparing a manuscript with no named venue"],
+      "required_before": ["figures-and-writing"],
+      "search_patterns": ["## Narrative and sections", "## Claim to panel", "## Construct and check figures"],
+      "authority": "Codex Science first-party navigation guidance",
+      "version": "1",
+      "evidence_boundary": "Workflow guidance. Journal requirements and scientific claims have separate sources."
+    },
+    {
+      "id": "venue-multidisciplinary",
+      "path": "references/venue-multidisciplinary.md",
+      "purpose": "Find article, figure, and stage guidance for multidisciplinary and life-science journals.",
+      "read_when": ["working with a matching multidisciplinary venue"],
+      "required_before": ["venue-profile-multidisciplinary"],
+      "search_patterns": ["## Nature", "## Nature Communications", "## Science", "## Cell", "## PNAS", "## PLOS ONE", "## eLife"],
+      "authority": "First-party summary of the linked official sources, with access limits recorded",
+      "version": "1",
+      "evidence_boundary": "Each entry applies only to its stated journal or publisher, article type, and stage. Confirm current rules with the original source."
+    },
+    {
+      "id": "venue-clinical",
+      "path": "references/venue-clinical.md",
+      "purpose": "Find original research, reporting, and figure guidance for clinical journals.",
+      "read_when": ["working with a matching clinical venue", "preparing a revision, hazard ratio plot, or structured clinical abstract"],
+      "required_before": ["venue-profile-clinical"],
+      "search_patterns": ["## NEJM", "## The Lancet", "## JAMA", "## The BMJ"],
+      "authority": "First-party summary of the linked official sources, with access limits recorded",
+      "version": "1",
+      "evidence_boundary": "Each entry applies only to its stated journal or publisher, article type, and stage. Confirm current rules with the original source."
+    },
+    {
+      "id": "venue-technical-and-publishers",
+      "path": "references/venue-technical-and-publishers.md",
+      "purpose": "Find computing and chemistry journal guidance and applicable publisher author resources.",
+      "read_when": ["working with a matching technical venue or publisher", "preparing a Chemical Science Edge Article or journal-specific computing manuscript", "checking publisher figure resolution or artwork formats"],
+      "required_before": ["venue-profile-technical"],
+      "search_patterns": ["## JMLR", "## IEEE Access", "## ACM Transactions on Mathematical Software", "## JACS", "## Chemical Science", "## Publisher resources", "### IEEE", "### Elsevier", "### Springer Nature", "### Wiley", "### Taylor & Francis", "### Oxford University Press", "### IOP Publishing"],
+      "authority": "First-party summary of the linked official sources, with access limits recorded",
+      "version": "1",
+      "evidence_boundary": "Each entry applies only to its stated journal or publisher, article type, and stage. Confirm current rules with the original source."
     }
   ]
 }

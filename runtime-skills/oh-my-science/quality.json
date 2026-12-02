@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "skill": "oh-my-science",
+  "roles": ["conductor"],
+  "declared_maturity": "L3",
+  "output_schemas": ["research-contract-v1", "artifact-manifest-v1", "reference-use-ledger-v1"],
+  "acceptance_fixtures": [],
+  "seeded_failures": [],
+  "test_files": [],
+  "limitations": [
+    "The portable entry relies on the runtime router and configured retrieval tools.",
+    "Independent review and host integration depend on the available host capabilities."
+  ]
+}
